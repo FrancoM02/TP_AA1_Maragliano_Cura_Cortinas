@@ -12,7 +12,7 @@ siguiente va a llover (`RainTomorrow`).
 |---|---|---|
 | 1.ª | 1. Análisis descriptivo · 2. Regresión logística · 3. Modelos base | Entregado |
 | 2.ª | 4. Optimización de hiperparámetros · 5. Explicabilidad · 6. AutoML | Entregado |
-| 3.ª | 7. Redes neuronales · 8. Comparación · 9. MLOps (Docker) · 10. Conclusión | Pendiente |
+| 3.ª | 7. Redes neuronales · 8. Comparación · 9. MLOps (Docker) · 10. Conclusión | Entregado |
 
 ## Contenido
 
@@ -20,7 +20,8 @@ siguiente va a llover (`RainTomorrow`).
 |---|---|
 | `TP-clasificacion-AA1.ipynb` | Notebook de trabajo, ya ejecutado (los resultados se ven sin correrlo) |
 | `weatherAUS_2026C2.csv` | Dataset provisto por la cátedra, sin modificar |
-| `requisitos.txt` | Dependencias de Python |
+| `requisitos.txt` | Dependencias de Python del notebook |
+| `docker/` | Despliegue del modelo elegido: `inferencia.py`, `modelo.joblib`, `Dockerfile`, `requirements.txt` y `readme.md` con las instrucciones (ítem 9) |
 
 ## Cómo ejecutarlo
 
@@ -28,6 +29,9 @@ siguiente va a llover (`RainTomorrow`).
 py -3.11 -m venv .venv
 .venv\Scripts\python -m pip install -r requisitos.txt
 ```
+
+En Windows, TensorFlow no se instala si la ruta del entorno es muy larga (límite de 260
+caracteres). Si falla, crear el entorno en una carpeta corta, por ejemplo `C:a1venv`.
 
 Abrir `TP-clasificacion-AA1.ipynb`, elegir el kernel de `.venv` y ejecutar todas las
 celdas (tarda unos 6 minutos en una PC de 16 núcleos). El notebook lee el CSV de esta misma
@@ -59,7 +63,10 @@ salidas.
   coordenadas y regiones por KMeans (sección 1.11).
 - **Modelos:** regresión logística (optimizada con grid search) y LightGBM (optimizado con
   random search), con el umbral elegido en validación. PyCaret se usa como referencia, con
-  los mismos folds. El modelo final se elige en validación, nunca en prueba.
-- **Resultado en prueba (F1):** LightGBM optimizado con umbral 0,31 → 0,673; mejor
-  regresión logística (umbral 0,26) → 0,618; LightGBM de PyCaret con umbral 0,28 → 0,656.
+  los mismos folds. El modelo final se elige en validación, nunca en prueba, y es el que se despliega con
+  Docker (carpeta `docker/`).
+- **Red neuronal (ítem 7):** Keras `Sequential` optimizada con Optuna (2 capas ocultas de 106
+  y 77 neuronas), con SHAP por permutaciones.
+- **Resultado en prueba (F1):** LightGBM optimizado con umbral 0,31 → 0,673; red neuronal
+  optimizada (umbral 0,32) → 0,665; mejor regresión logística (umbral 0,26) → 0,618; LightGBM de PyCaret con umbral 0,28 → 0,656.
   El mejor modelo base, la persistencia ("mañana llueve si hoy llovió"), obtiene 0,447.
