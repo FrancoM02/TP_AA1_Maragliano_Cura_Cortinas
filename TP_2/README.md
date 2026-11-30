@@ -21,7 +21,7 @@ siguiente va a llover (`RainTomorrow`).
 | `TP-clasificacion-AA1.ipynb` | Notebook de trabajo, ya ejecutado (los resultados se ven sin correrlo) |
 | `weatherAUS_2026C2.csv` | Dataset provisto por la cátedra, sin modificar |
 | `requisitos.txt` | Dependencias de Python del notebook |
-| `docker/` | Despliegue del modelo elegido: `inferencia.py`, `modelo.joblib`, `Dockerfile`, `requirements.txt` y `readme.md` con las instrucciones (ítem 9) |
+| `docker/` | Despliegue del modelo elegido (ítem 9): `inferencia.py`, `variables.py` (exportado por el notebook), `modelo.joblib` (pipeline y umbral), `Dockerfile`, `requirements.txt`, `nuevos.csv` (ejemplo) y `readme.md` con las instrucciones. El notebook regenera `variables.py`, `modelo.joblib` y `nuevos.csv` |
 
 ## Cómo ejecutarlo
 
@@ -31,18 +31,20 @@ py -3.11 -m venv .venv
 ```
 
 En Windows, TensorFlow no se instala si la ruta del entorno es muy larga (límite de 260
-caracteres). Si falla, crear el entorno en una carpeta corta, por ejemplo `C:a1venv`.
+caracteres). Si falla, crear el entorno en una carpeta corta, por ejemplo `C:\aa1venv`.
 
 Abrir `TP-clasificacion-AA1.ipynb`, elegir el kernel de `.venv` y ejecutar todas las
-celdas (tarda unos 6 minutos en una PC de 16 núcleos). El notebook lee el CSV de esta misma
+celdas (tarda unos 20 minutos en una PC de 16 núcleos lógicos, sobre todo por la búsqueda
+de Optuna y el SHAP de la red). El notebook lee el CSV de esta misma
 carpeta; si no lo encuentra (por ejemplo, al abrirlo en Google Colab desde GitHub), lo
 descarga de este repositorio.
 
 Se ejecutó con Python 3.11.9, PyCaret 3.3.2, scikit-learn 1.4.2, pandas 2.1.4,
-LightGBM 4.3.0 y SHAP 0.49.1. Se usa Python 3.11 porque PyCaret 3.3 no funciona con
+LightGBM 4.3.0, SHAP 0.49.1, TensorFlow 2.17.1 (Keras 3.15.1) y Optuna 5.1.0. Se usa Python 3.11 porque PyCaret 3.3 no funciona con
 versiones más nuevas. Los resultados son reproducibles: la semilla está fijada en
-`RANDOM_STATE = 42`, y dos ejecuciones completas desde un kernel limpio dieron las mismas
-salidas.
+`RANDOM_STATE = 42` (también en TensorFlow, Optuna y el SHAP de la red), y dos ejecuciones
+completas desde un kernel limpio dieron los mismos resultados, el mismo `modelo.joblib` y los
+mismos gráficos, salvo la dispersión aleatoria de los puntos en los dos beeswarm del ítem 5.
 
 ## Resumen de la metodología
 
@@ -65,8 +67,10 @@ salidas.
   random search), con el umbral elegido en validación. PyCaret se usa como referencia, con
   los mismos folds. El modelo final se elige en validación, nunca en prueba, y es el que se despliega con
   Docker (carpeta `docker/`).
-- **Red neuronal (ítem 7):** Keras `Sequential` optimizada con Optuna (2 capas ocultas de 106
-  y 77 neuronas), con SHAP por permutaciones.
+- **Red neuronal (ítem 7):** Keras `Sequential` optimizada con Optuna (2 capas ocultas de 104
+  y 54 neuronas). Las épocas y los hiperparámetros se eligen con una validación interna
+  (entrenamiento hasta 2013, validación 2014), y 2015 queda solo para el umbral y la
+  comparación, igual que en los otros modelos. Se explica con SHAP por permutaciones.
 - **Resultado en prueba (F1):** LightGBM optimizado con umbral 0,31 → 0,673; red neuronal
-  optimizada (umbral 0,32) → 0,665; mejor regresión logística (umbral 0,26) → 0,618; LightGBM de PyCaret con umbral 0,28 → 0,656.
+  optimizada (umbral 0,30) → 0,663; mejor regresión logística (umbral 0,26) → 0,618; LightGBM de PyCaret con umbral 0,28 → 0,656.
   El mejor modelo base, la persistencia ("mañana llueve si hoy llovió"), obtiene 0,447.
